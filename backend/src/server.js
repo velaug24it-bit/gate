@@ -59,8 +59,10 @@ app.get('/api/health', (req, res) => {
   res.json({ success: true, message: 'GATEPrep API is running', timestamp: new Date() });
 });
 
-// Routes
-app.use('/api', require('./routes'));
+// Routes (mounted at /api and / fallback in case VITE_API_URL omits /api)
+const apiRoutes = require('./routes');
+app.use('/api', apiRoutes);
+app.use('/', apiRoutes);
 
 // Error handler
 app.use(errorHandler);
