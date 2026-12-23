@@ -1,10 +1,16 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const router = express.Router();
 const auth = require('../middleware/auth');
 const rbac = require('../middleware/rbac');
 const Test = require('../models/Test');
 const Question = require('../models/Question');
 const Attempt = require('../models/Attempt');
+
+const toObjectIds = (ids = []) =>
+  ids
+    .filter((id) => mongoose.Types.ObjectId.isValid(id))
+    .map((id) => new mongoose.Types.ObjectId(id));
 
 // @desc    Get all tests
 router.get('/', auth, async (req, res, next) => {
@@ -88,10 +94,10 @@ router.post('/custom-generate', auth, async (req, res, next) => {
     const filter = { isActive: true };
 
     if (subjects && subjects.length > 0) {
-      filter.subject = { $in: subjects };
+      filter.subject = { $in: toObjectIds(subjects) };
     }
     if (topics && topics.length > 0) {
-      filter.topic = { $in: topics };
+      filter.topic = { $in: toObjectIds(topics) };
     }
     if (difficulty && difficulty !== 'mixed') {
       filter.difficulty = difficulty;
@@ -164,7 +170,7 @@ router.post('/:id/customize', auth, async (req, res, next) => {
         {
           $match: {
             _id: { $nin: originalTest.questions },
-            subject: { $in: originalTest.subjects },
+            subject: { $in: toObjectIds(originalTest.subjects.map(String)) },
             isActive: true,
           }
         },
@@ -223,8 +229,8 @@ router.post('/', auth, rbac('admin', 'faculty'), async (req, res, next) => {
     if (req.body.autoGenerate) {
       const { subjects, topics, difficulty, questionCount } = req.body;
       const filter = { isActive: true };
-      if (subjects && subjects.length) filter.subject = { $in: subjects };
-      if (topics && topics.length) filter.topic = { $in: topics };
+      if (subjects && subjects.length) filter.subject = { $in: toObjectIds(subjects) };
+      if (topics && topics.length) filter.topic = { $in: toObjectIds(topics) };
       if (difficulty && difficulty !== 'mixed') filter.difficulty = difficulty;
 
       const questions = await Question.aggregate([

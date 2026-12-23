@@ -23,6 +23,22 @@ router.get('/', async (req, res, next) => {
   }
 });
 
+// @desc    Get single study material by ID
+router.get('/:id', async (req, res, next) => {
+  try {
+    const material = await StudyMaterial.findById(req.params.id)
+      .populate('subject', 'name color icon')
+      .populate('topic', 'name')
+      .populate('uploadedBy', 'name email avatar');
+    if (!material) {
+      return res.status(404).json({ success: false, message: 'Study material not found' });
+    }
+    res.json({ success: true, data: material });
+  } catch (error) {
+    next(error);
+  }
+});
+
 // @desc    Create study material with file support
 router.post('/', auth, rbac('admin', 'faculty'), async (req, res, next) => {
   try {

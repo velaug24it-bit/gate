@@ -67,7 +67,7 @@ const Subjects = () => {
               <div className="mb-3">
                 <div className="flex items-center justify-between text-xs text-surface-500 mb-1">
                   <span>{subject.completedTopics || 0} / {subject.topicsCount || 0} topics</span>
-                  <span>{subject.questionsCount || 0} questions</span>
+                  <span>{subject.materialsCount || 0} notes · {subject.questionsCount || 0} Qs</span>
                 </div>
                 <div className="w-full h-1.5 bg-surface-100 dark:bg-surface-800 rounded-full overflow-hidden">
                   <div

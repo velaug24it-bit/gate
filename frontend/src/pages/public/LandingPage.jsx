@@ -31,10 +31,10 @@ const steps = [
 ];
 
 const stats = [
-  { value: '12+', label: 'Subjects', icon: BookOpen },
-  { value: '1000+', label: 'Practice Questions', icon: FileQuestion },
-  { value: '100+', label: 'Mock Tests', icon: ClipboardList },
-  { value: '50K+', label: 'Students', icon: Users },
+  { value: '12', label: 'GATE Subjects', icon: BookOpen },
+  { value: '70+', label: 'Syllabus Topics & Notes', icon: FileQuestion },
+  { value: '14+', label: 'Subject & Mock Tests', icon: ClipboardList },
+  { value: '24/7', label: 'AI Study Mentor', icon: Users },
 ];
 
 const LandingPage = () => {
@@ -89,9 +89,9 @@ const LandingPage = () => {
               Start Preparing
               <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
             </Link>
-            <Link to="/register" className="btn-outline btn-xl w-full sm:w-auto">
+            <a href="#subjects" className="btn-outline btn-xl w-full sm:w-auto">
               Explore Courses
-            </Link>
+            </a>
           </div>
           <p className="mt-6 text-sm text-surface-400 flex items-center justify-center gap-2">
             <CheckCircle className="w-4 h-4 text-emerald-500" />
@@ -129,7 +129,7 @@ const LandingPage = () => {
       </section>
 
       {/* Subjects */}
-      <section className="py-20 px-4">
+      <section id="subjects" className="py-20 px-4">
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-14">
             <h2 className="text-3xl sm:text-4xl font-bold text-surface-900 dark:text-white mb-4">
@@ -231,7 +231,7 @@ const LandingPage = () => {
             Learn. Practice. Test. Improve. Crack GATE.
           </p>
           <p className="text-sm text-surface-400">
-            © 2024 GATEPrep. All rights reserved.
+            © {new Date().getFullYear()} GATEPrep. All rights reserved.
           </p>
         </div>
       </footer>

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router-dom';
 import { questionService, subjectService } from '../../services';
 import { useNotification } from '../../context/NotificationContext';
 import { ChevronLeft, ChevronRight, Bookmark, CheckCircle, XCircle, Lightbulb } from 'lucide-react';
@@ -7,6 +7,7 @@ import { getDifficultyBg } from '../../utils/helpers';
 
 const Practice = () => {
   const { topicId } = useParams();
+  const [searchParams] = useSearchParams();
   const { toast } = useNotification();
   const [questions, setQuestions] = useState([]);
   const [current, setCurrent] = useState(0);
@@ -15,7 +16,11 @@ const Practice = () => {
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(true);
   const [subjects, setSubjects] = useState([]);
-  const [filters, setFilters] = useState({ subject: '', topic: topicId || '', difficulty: '' });
+  const [filters, setFilters] = useState({
+    subject: searchParams.get('subject') || '',
+    topic: topicId || '',
+    difficulty: ''
+  });
 
   useEffect(() => {
     const fetchSubjects = async () => {

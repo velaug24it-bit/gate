@@ -35,7 +35,14 @@ router.get('/:id', async (req, res, next) => {
       return res.status(404).json({ success: false, message: 'Topic not found' });
     }
 
-    const materials = await StudyMaterial.find({ topic: topic._id, isActive: true })
+    const materials = await StudyMaterial.find({
+      isActive: true,
+      $or: [
+        { topic: topic._id },
+        { subject: topic.subject._id, topic: null },
+        { subject: topic.subject._id, topic: { $exists: false } },
+      ],
+    })
       .populate('uploadedBy', 'name email avatar')
       .sort('order');
     const questionsCount = await Question.countDocuments({ topic: topic._id, isActive: true });

@@ -7,6 +7,12 @@ const Question = require('../models/Question');
 const Result = require('../models/Result');
 const User = require('../models/User');
 
+const isAnswerEmpty = (selectedAnswer) =>
+  selectedAnswer === null ||
+  selectedAnswer === undefined ||
+  selectedAnswer === '' ||
+  (Array.isArray(selectedAnswer) && selectedAnswer.length === 0);
+
 // @desc    Start a test attempt
 // @route   POST /api/attempts/start
 router.post('/start', auth, async (req, res, next) => {
@@ -153,8 +159,7 @@ router.post('/:id/submit', auth, async (req, res, next) => {
       let isCorrect = false;
       let marksObtained = 0;
 
-      if (answer.selectedAnswer === null || answer.selectedAnswer === '' ||
-          (Array.isArray(answer.selectedAnswer) && answer.selectedAnswer.length === 0)) {
+      if (isAnswerEmpty(answer.selectedAnswer)) {
         unattempted++;
       } else {
         // Check answer
@@ -200,7 +205,7 @@ router.post('/:id/submit', auth, async (req, res, next) => {
       }
       subjectMap[subjectId].total++;
       subjectMap[subjectId].maxScore += question.marks;
-      if (answer.selectedAnswer === null || answer.selectedAnswer === '') {
+      if (isAnswerEmpty(answer.selectedAnswer)) {
         subjectMap[subjectId].unattempted++;
       } else if (isCorrect) {
         subjectMap[subjectId].correct++;
@@ -216,7 +221,7 @@ router.post('/:id/submit', auth, async (req, res, next) => {
       }
       topicMap[topicId].total++;
       topicMap[topicId].maxScore += question.marks;
-      if (answer.selectedAnswer === null || answer.selectedAnswer === '') {
+      if (isAnswerEmpty(answer.selectedAnswer)) {
         topicMap[topicId].unattempted++;
       } else if (isCorrect) {
         topicMap[topicId].correct++;
@@ -297,6 +302,10 @@ router.get('/:id', auth, async (req, res, next) => {
 
     if (!attempt) {
       return res.status(404).json({ success: false, message: 'Attempt not found' });
+    }
+
+    if (req.user.role === 'student' && attempt.student.toString() !== req.user.id) {
+      return res.status(403).json({ success: false, message: 'Not authorized to access this attempt' });
     }
 
     res.json({ success: true, data: attempt });

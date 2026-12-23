@@ -3,7 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { subjectService } from '../../services';
 import {
   BookOpen, ArrowLeft, CheckCircle, Play, Dumbbell,
-  FileDown, ExternalLink, FileText, Sparkles, User, ChevronRight
+  FileDown, ExternalLink, FileText
 } from 'lucide-react';
 import { getDifficultyBg } from '../../utils/helpers';
 import * as Icons from 'lucide-react';
@@ -88,9 +88,14 @@ const SubjectDetail = () => {
               </div>
             )}
 
-            <div className="flex items-center gap-4 mt-4 text-xs text-surface-500 font-medium">
-              <span>📚 {topics.length} Syllabus Topics</span>
-              <span>📄 {materials.length} Uploaded Study Materials</span>
+            <div className="flex flex-wrap items-center justify-between gap-4 mt-4">
+              <div className="flex items-center gap-4 text-xs text-surface-500 font-medium">
+                <span>📚 {topics.length} Syllabus Topics</span>
+                <span>📄 {materials.length} Study Materials</span>
+              </div>
+              <Link to={`/practice?subject=${subject._id}`} className="btn-secondary btn-sm text-xs">
+                <Dumbbell className="w-3.5 h-3.5" /> Practice {subject.name}
+              </Link>
             </div>
           </div>
         </div>
@@ -161,7 +166,7 @@ const SubjectDetail = () => {
                       </a>
                     ) : (
                       <Link
-                        to={mat.topic?._id ? `/learn/${mat.topic._id}` : `/learn/${topics[0]?._id}`}
+                        to={mat.topic?._id ? `/learn/${mat.topic._id}?material=${mat._id}` : `/learn/${topics[0]?._id}?material=${mat._id}`}
                         className="btn-primary btn-sm text-xs flex-1 flex items-center justify-center gap-1.5"
                       >
                         <Play className="w-3.5 h-3.5" /> Open Study Notes
