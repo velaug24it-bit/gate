@@ -62,8 +62,12 @@ router.get('/', auth, async (req, res, next) => {
 // @desc    Mark notification as read
 router.put('/:id/read', auth, async (req, res, next) => {
   try {
-    await Notification.findByIdAndUpdate(req.params.id, { isRead: true });
-    res.json({ success: true, message: 'Notification marked as read' });
+    await Notification.findOneAndUpdate(
+      { _id: req.params.id, user: req.user.id },
+      { isRead: true }
+    );
+    const unreadCount = await Notification.countDocuments({ user: req.user.id, isRead: false });
+    res.json({ success: true, message: 'Notification marked as read', unreadCount });
   } catch (error) {
     next(error);
   }

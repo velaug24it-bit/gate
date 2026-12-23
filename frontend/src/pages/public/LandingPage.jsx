@@ -52,8 +52,8 @@ const LandingPage = () => {
             <span className="text-xl font-bold gradient-text">GATEPrep</span>
           </Link>
           <div className="flex items-center gap-3">
-            <button onClick={toggleTheme} className="p-2 rounded-xl text-surface-500 hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors">
-              {theme === 'dark' ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+            <button type="button" onClick={toggleTheme} aria-label="Toggle Dark / Light Theme" title="Toggle Dark / Light Theme" className="p-2 rounded-xl text-surface-500 hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors cursor-pointer">
+              {theme === 'dark' ? <Sun className="w-5 h-5 text-amber-400" /> : <Moon className="w-5 h-5" />}
             </button>
             <Link to="/login" className="btn-ghost btn-sm hidden sm:flex">Log In</Link>
             <Link to="/register" className="btn-primary btn-sm">Get Started</Link>

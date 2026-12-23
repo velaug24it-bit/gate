@@ -7,6 +7,15 @@
     <meta name="description" content="GATEPrep - Complete GATE CSE Preparation Platform. Learn, Practice, Test, and Improve your GATE preparation." />
     <meta name="keywords" content="GATE, CSE, preparation, exam, practice, mock test, computer science" />
     <title>GATEPrep — Crack GATE CSE</title>
+    <script>
+      (function () {
+        var t = localStorage.getItem('gateprep_theme');
+        if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.classList.remove('light', 'dark');
+        document.documentElement.classList.add(t);
+        document.documentElement.style.colorScheme = t;
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

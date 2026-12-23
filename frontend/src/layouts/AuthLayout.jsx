@@ -1,12 +1,23 @@
 import { Outlet, Link } from 'react-router-dom';
-import { GraduationCap } from 'lucide-react';
+import { GraduationCap, Sun, Moon } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 
 const AuthLayout = () => {
-  const { theme } = useTheme();
+  const { theme, toggleTheme } = useTheme();
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-primary-50 via-white to-primary-100 dark:from-surface-950 dark:via-surface-900 dark:to-primary-950 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gradient-to-br from-primary-50 via-white to-primary-100 dark:from-surface-950 dark:via-surface-900 dark:to-primary-950 flex items-center justify-center p-4 relative">
+      {/* Theme Toggle */}
+      <button
+        type="button"
+        onClick={toggleTheme}
+        aria-label="Toggle Dark / Light Theme"
+        title="Toggle Dark / Light Theme"
+        className="fixed top-4 right-4 z-20 p-2.5 rounded-xl bg-white/80 dark:bg-surface-900/80 backdrop-blur-md border border-surface-200 dark:border-surface-800 text-surface-600 dark:text-surface-300 hover:bg-surface-100 dark:hover:bg-surface-800 shadow-sm transition-colors"
+      >
+        {theme === 'dark' ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+      </button>
+
       {/* Background pattern */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute -top-40 -right-40 w-80 h-80 rounded-full bg-primary-400/10 dark:bg-primary-500/5 blur-3xl"></div>
@@ -31,7 +42,7 @@ const AuthLayout = () => {
         </div>
 
         <p className="text-center text-sm text-surface-500 mt-6">
-          © 2024 GATEPrep. All rights reserved.
+          © {new Date().getFullYear()} GATEPrep. All rights reserved.
         </p>
       </div>
     </div>

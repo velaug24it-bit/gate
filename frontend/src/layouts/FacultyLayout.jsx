@@ -81,6 +81,14 @@ const FacultyLayout = () => {
           <span className="font-bold gradient-text">Faculty</span>
         </div>
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label="Toggle Dark / Light Theme"
+            className="p-2 rounded-lg text-surface-500 hover:bg-surface-100 dark:hover:bg-surface-800"
+          >
+            {theme === 'dark' ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+          </button>
           {navItems.map(item => {
             const Icon = item.icon;
             const isActive = location.pathname === item.path;

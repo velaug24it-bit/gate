@@ -34,6 +34,7 @@ const Notifications = () => {
     try {
       await notificationService.markAllRead();
       setNotifications(prev => prev.map(n => ({ ...n, isRead: true })));
+      window.dispatchEvent(new Event('gateprep:notifications-updated'));
       toast.success('All notifications marked as read');
     } catch (err) {
       toast.error('Failed to update notifications');
@@ -44,6 +45,7 @@ const Notifications = () => {
     try {
       await notificationService.markRead(id);
       setNotifications(prev => prev.map(n => n._id === id ? ({ ...n, isRead: true }) : n));
+      window.dispatchEvent(new Event('gateprep:notifications-updated'));
       if (link) navigate(link);
     } catch (err) {
       if (link) navigate(link);
