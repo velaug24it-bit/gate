@@ -1,7 +1,8 @@
 import { useState, useRef, useEffect } from 'react';
 import { aiService } from '../../services';
 import { useAuth } from '../../context/AuthContext';
-import { Bot, Send, User, Sparkles, Lightbulb, Code2, BookOpen, RotateCcw } from 'lucide-react';
+import { Bot, Send, User, Sparkles, RotateCcw } from 'lucide-react';
+import MarkdownContent from '../../components/common/MarkdownContent';
 
 const suggestedPrompts = [
   "Explain SQL JOIN in simple terms with an example.",
@@ -115,9 +116,11 @@ Ask me any GATE CSE question or pick a suggested topic below!`
                   : 'bg-white dark:bg-surface-900 border border-surface-200 dark:border-surface-800 text-surface-800 dark:text-surface-100 rounded-tl-none shadow-sm'
               }`}
             >
-              <div className="whitespace-pre-wrap font-sans">
-                {m.text}
-              </div>
+              {m.role === 'user' ? (
+                <div className="whitespace-pre-wrap font-sans">{m.text}</div>
+              ) : (
+                <MarkdownContent content={m.text} />
+              )}
             </div>
           </div>
         ))}

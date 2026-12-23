@@ -15,6 +15,7 @@ const StudyPlan = require('../src/models/StudyPlan');
 const topicsMap = require('./data/topicsData');
 const buildQuestions = require('./data/questionsData');
 const buildMaterials = require('./data/materialsData');
+const buildExtraMaterials = require('./data/extraMaterialsData');
 
 const seed = async () => {
   try {
@@ -113,8 +114,11 @@ const seed = async () => {
     );
     console.log(`Created ${questions.length} questions across all 12 subjects`);
 
-    // ====== STUDY MATERIALS (Every topic of all 12 subjects) ======
-    const materialsPayload = buildMaterials(subjects, createdTopics);
+    // ====== STUDY MATERIALS (Every topic of all 12 subjects + GeeksforGeeks References) ======
+    const materialsPayload = [
+      ...buildMaterials(subjects, createdTopics),
+      ...buildExtraMaterials(subjects, createdTopics),
+    ];
     const createdMaterials = await StudyMaterial.create(materialsPayload);
     console.log(`Created ${createdMaterials.length} study materials across all 12 subjects`);
 

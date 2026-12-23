@@ -120,6 +120,9 @@ const SubjectDetail = () => {
             {materials.map((mat) => {
               const isPdf = mat.fileType === 'pdf' || mat.type === 'pdf';
               const isDoc = mat.fileType === 'doc' || mat.fileType === 'docx' || mat.type === 'document';
+              const isGfg = mat.fileUrl?.includes('geeksforgeeks.org');
+              const isRef = mat.fileType === 'reference' || mat.type === 'reference' || isGfg;
+              const targetTopicId = mat.topic?._id || topics[0]?._id;
 
               return (
                 <div key={mat._id} className="card p-4 flex flex-col justify-between hover:shadow-md transition-shadow">
@@ -127,26 +130,34 @@ const SubjectDetail = () => {
                     <div className="flex items-start justify-between gap-2 mb-2">
                       <span className={`badge ${
                         isPdf ? 'bg-red-500/10 text-red-500' :
-                        isDoc ? 'bg-blue-500/10 text-blue-500' : 'bg-primary-500/10 text-primary-600'
+                        isDoc ? 'bg-blue-500/10 text-blue-500' :
+                        isRef ? 'bg-emerald-500/10 text-emerald-600' :
+                        'bg-primary-500/10 text-primary-600'
                       } text-[10px] font-bold uppercase`}>
-                        {isPdf ? '📄 PDF Document' : isDoc ? '📝 Word Doc' : `📖 ${mat.type || 'Notes'}`}
+                        {isPdf ? '📄 PDF Document' : isDoc ? '📝 Word Doc' : isGfg ? '🔗 GeeksforGeeks Guide' : isRef ? '🔗 Reference Link' : `📖 ${mat.type || 'Notes'}`}
                       </span>
 
                       {mat.uploadedBy?.name && (
-                        <span className="text-[10px] text-surface-400 font-medium">
+                        <span className="text-[10px] text-surface-400 font-medium truncate">
                           By {mat.uploadedBy.name}
                         </span>
                       )}
                     </div>
 
-                    <h3 className="font-bold text-sm text-surface-900 dark:text-white line-clamp-1 mb-1">
+                    <h3 className="font-bold text-sm text-surface-900 dark:text-white line-clamp-2 mb-1">
                       {mat.title}
                     </h3>
                     <p className="text-xs text-surface-500 line-clamp-2 mb-3">
                       {mat.description || 'Official lecture handout and revision notes.'}
                     </p>
 
-                    {mat.fileName && (
+                    {mat.topic?.name && (
+                      <div className="text-[11px] text-primary-600 dark:text-primary-400 font-medium mb-2">
+                        Topic: {mat.topic.name}
+                      </div>
+                    )}
+
+                    {mat.fileName && !isGfg && (
                       <div className="text-[11px] text-surface-400 flex items-center gap-1.5 truncate bg-surface-50 dark:bg-surface-800 p-2 rounded-lg mb-2">
                         <FileDown className="w-3.5 h-3.5 text-primary-500 flex-shrink-0" />
                         <span className="truncate">{mat.fileName}</span>
@@ -155,22 +166,25 @@ const SubjectDetail = () => {
                   </div>
 
                   <div className="flex items-center gap-2 pt-3 border-t border-surface-100 dark:border-surface-800 mt-2">
-                    {mat.fileUrl ? (
+                    {mat.content && targetTopicId && (
+                      <Link
+                        to={`/learn/${targetTopicId}?material=${mat._id}`}
+                        className="btn-primary btn-sm text-xs flex-1 flex items-center justify-center gap-1.5"
+                      >
+                        <Play className="w-3.5 h-3.5" /> Read Notes
+                      </Link>
+                    )}
+                    {mat.fileUrl && (
                       <a
                         href={mat.fileUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="btn-primary btn-sm text-xs flex-1 flex items-center justify-center gap-1.5"
+                        className={`${mat.content && targetTopicId ? 'btn-secondary' : 'btn-primary flex-1'} btn-sm text-xs flex items-center justify-center gap-1.5`}
+                        title={isGfg ? 'Open on GeeksforGeeks' : 'Download / View File'}
                       >
-                        <ExternalLink className="w-3.5 h-3.5" /> Download / View File
+                        <ExternalLink className="w-3.5 h-3.5" />
+                        {isGfg ? 'GeeksforGeeks' : 'View File'}
                       </a>
-                    ) : (
-                      <Link
-                        to={mat.topic?._id ? `/learn/${mat.topic._id}?material=${mat._id}` : `/learn/${topics[0]?._id}?material=${mat._id}`}
-                        className="btn-primary btn-sm text-xs flex-1 flex items-center justify-center gap-1.5"
-                      >
-                        <Play className="w-3.5 h-3.5" /> Open Study Notes
-                      </Link>
                     )}
                   </div>
                 </div>

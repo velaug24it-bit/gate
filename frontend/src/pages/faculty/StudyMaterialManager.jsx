@@ -111,6 +111,7 @@ const StudyMaterialManager = () => {
           {filtered.map((mat) => {
             const isPdf = mat.fileType === 'pdf' || mat.type === 'pdf';
             const isDoc = mat.fileType === 'doc' || mat.fileType === 'docx' || mat.type === 'document';
+            const isRef = mat.fileType === 'reference' || mat.type === 'reference' || mat.fileUrl?.includes('geeksforgeeks.org');
 
             return (
               <div key={mat._id} className="card p-5 flex flex-col justify-between hover:shadow-md transition-shadow">
@@ -118,9 +119,10 @@ const StudyMaterialManager = () => {
                   <div className="flex items-start justify-between gap-2 mb-2">
                     <span className={`badge ${
                       isPdf ? 'bg-red-500/10 text-red-500' :
-                      isDoc ? 'bg-blue-500/10 text-blue-500' : 'bg-primary-500/10 text-primary-600'
+                      isDoc ? 'bg-blue-500/10 text-blue-500' :
+                      isRef ? 'bg-emerald-500/10 text-emerald-600' : 'bg-primary-500/10 text-primary-600'
                     } text-[10px] font-bold uppercase`}>
-                      {isPdf ? '📄 PDF Document' : isDoc ? '📝 Word Doc' : `📖 ${mat.type || 'Notes'}`}
+                      {isPdf ? '📄 PDF Document' : isDoc ? '📝 Word Doc' : isRef ? '🔗 Reference Link' : `📖 ${mat.type || 'Notes'}`}
                     </span>
                     <span className="text-[10px] text-surface-400 font-medium">
                       Order: {mat.order || 1}

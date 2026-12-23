@@ -1,117 +1,9 @@
 import { useState, useEffect } from 'react';
 import { useParams, useSearchParams, Link } from 'react-router-dom';
 import { topicService } from '../../services';
-import { ArrowLeft, ArrowRight, CheckCircle, BookOpen, ChevronRight, Download, Dumbbell } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle, BookOpen, ChevronRight, Download, Dumbbell, ExternalLink } from 'lucide-react';
 import { useNotification } from '../../context/NotificationContext';
-
-const formatInline = (text) => {
-  const tokens = text.split(/(\*\*[^*]+\*\*|`[^`]+`|\$\$[^$]+\$\$|\$[^$]+\$)/g);
-  return tokens.map((tok, idx) => {
-    if (tok.startsWith('**') && tok.endsWith('**')) {
-      return <strong key={idx} className="font-semibold text-surface-900 dark:text-white">{tok.slice(2, -2)}</strong>;
-    }
-    if (tok.startsWith('`') && tok.endsWith('`')) {
-      return <code key={idx} className="px-1.5 py-0.5 rounded bg-surface-100 dark:bg-surface-800 text-primary-600 dark:text-primary-400 font-mono text-xs">{tok.slice(1, -1)}</code>;
-    }
-    if ((tok.startsWith('$$') && tok.endsWith('$$')) || (tok.startsWith('$') && tok.endsWith('$'))) {
-      const inner = tok.startsWith('$$') ? tok.slice(2, -2) : tok.slice(1, -1);
-      return <span key={idx} className="font-mono text-xs sm:text-sm px-1.5 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300">{inner}</span>;
-    }
-    return tok;
-  });
-};
-
-const MarkdownContent = ({ content }) => {
-  if (!content) return null;
-  const lines = content.split('\n');
-  const blocks = [];
-  let i = 0;
-
-  while (i < lines.length) {
-    const line = lines[i];
-
-    if (line.trim().startsWith('```')) {
-      const lang = line.trim().slice(3).trim();
-      const codeLines = [];
-      i++;
-      while (i < lines.length && !lines[i].trim().startsWith('```')) {
-        codeLines.push(lines[i]);
-        i++;
-      }
-      blocks.push(
-        <pre key={`code-${i}`} className="my-4 p-4 rounded-xl bg-surface-900 text-surface-100 overflow-x-auto text-xs font-mono leading-relaxed">
-          {lang && <div className="text-[10px] uppercase tracking-wider text-surface-400 mb-2">{lang}</div>}
-          <code>{codeLines.join('\n')}</code>
-        </pre>
-      );
-      i++;
-      continue;
-    }
-
-    if (line.trim().startsWith('$$') && line.trim().endsWith('$$') && line.trim().length > 4) {
-      blocks.push(
-        <div key={`math-${i}`} className="my-3 p-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800/40 text-center font-mono text-sm text-indigo-700 dark:text-indigo-300 overflow-x-auto">
-          {line.trim().slice(2, -2).trim()}
-        </div>
-      );
-      i++;
-      continue;
-    }
-
-    if (line.trim().startsWith('|')) {
-      const tableRows = [];
-      while (i < lines.length && lines[i].trim().startsWith('|')) {
-        const raw = lines[i].trim();
-        if (!/^\|[\s\-:|]+\|$/.test(raw)) {
-          const cells = raw.split('|').slice(1, -1).map(c => c.trim());
-          tableRows.push(cells);
-        }
-        i++;
-      }
-      if (tableRows.length > 0) {
-        const [header, ...body] = tableRows;
-        blocks.push(
-          <div key={`table-${i}`} className="my-4 overflow-x-auto rounded-xl border border-surface-200 dark:border-surface-800">
-            <table className="w-full text-left text-xs sm:text-sm">
-              <thead className="bg-surface-100 dark:bg-surface-800/80 text-surface-900 dark:text-white font-semibold">
-                <tr>
-                  {header.map((h, ci) => <th key={ci} className="px-4 py-2.5">{formatInline(h)}</th>)}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-surface-100 dark:divide-surface-800">
-                {body.map((row, ri) => (
-                  <tr key={ri} className="hover:bg-surface-50 dark:hover:bg-surface-800/40">
-                    {row.map((cell, ci) => <td key={ci} className="px-4 py-2.5 text-surface-700 dark:text-surface-300">{formatInline(cell)}</td>)}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        );
-      }
-      continue;
-    }
-
-    if (line.startsWith('# ')) {
-      blocks.push(<h1 key={i} className="text-2xl font-bold text-surface-900 dark:text-white mt-5 mb-3">{formatInline(line.slice(2))}</h1>);
-    } else if (line.startsWith('## ')) {
-      blocks.push(<h2 key={i} className="text-lg font-bold text-surface-900 dark:text-white mt-5 mb-2 border-b border-surface-100 dark:border-surface-800 pb-1">{formatInline(line.slice(3))}</h2>);
-    } else if (line.startsWith('### ')) {
-      blocks.push(<h3 key={i} className="text-base font-semibold text-surface-900 dark:text-white mt-4 mb-1.5">{formatInline(line.slice(4))}</h3>);
-    } else if (line.startsWith('- ')) {
-      blocks.push(<li key={i} className="ml-5 list-disc text-sm text-surface-700 dark:text-surface-300 leading-relaxed my-1">{formatInline(line.slice(2))}</li>);
-    } else if (/^\d+\.\s/.test(line)) {
-      blocks.push(<li key={i} className="ml-5 list-decimal text-sm text-surface-700 dark:text-surface-300 leading-relaxed my-1">{formatInline(line.replace(/^\d+\.\s/, ''))}</li>);
-    } else if (line.trim() === '') {
-      blocks.push(<div key={i} className="h-2" />);
-    } else {
-      blocks.push(<p key={i} className="text-sm text-surface-700 dark:text-surface-300 leading-relaxed my-1.5">{formatInline(line)}</p>);
-    }
-    i++;
-  }
-
-  return <div className="space-y-0.5">{blocks}</div>;
-};
+import MarkdownContent from '../../components/common/MarkdownContent';
 
 const Learning = () => {
   const { topicId } = useParams();
@@ -171,6 +63,8 @@ const Learning = () => {
 
   const materials = topic.materials || [];
   const material = materials[currentMaterial];
+  const isExternalLink = Boolean(material?.fileUrl && /^https?:\/\//i.test(material.fileUrl) && !material.fileUrl.endsWith('.pdf') && !material.fileUrl.endsWith('.docx'));
+  const isGfgLink = Boolean(material?.fileUrl?.includes('geeksforgeeks.org'));
 
   return (
     <div className="page-container animate-fade-in">
@@ -189,16 +83,17 @@ const Learning = () => {
           <div className="card p-4 sticky top-20">
             <h3 className="font-semibold text-surface-900 dark:text-white mb-1 text-sm">{topic.subject?.name}</h3>
             <p className="text-xs text-surface-400 mb-3">{topic.name}</p>
-            <div className="space-y-1">
+            <div className="space-y-1 max-h-[65vh] overflow-y-auto pr-1">
               {materials.map((mat, i) => (
                 <button
                   key={mat._id || i}
+                  type="button"
                   onClick={() => setCurrentMaterial(i)}
                   className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors ${
                     i === currentMaterial ? 'bg-primary-500/10 text-primary-600 font-medium' : 'text-surface-600 dark:text-surface-400 hover:bg-surface-100 dark:hover:bg-surface-800'
                   }`}
                 >
-                  {mat.title}
+                  <span className="line-clamp-2">{mat.title}</span>
                 </button>
               ))}
             </div>
@@ -206,7 +101,7 @@ const Learning = () => {
         </div>
 
         {/* Mobile sidebar toggle */}
-        <button onClick={() => setSidebarOpen(!sidebarOpen)} className="lg:hidden fixed bottom-24 right-4 z-30 btn-primary btn-sm shadow-xl rounded-full">
+        <button type="button" onClick={() => setSidebarOpen(!sidebarOpen)} className="lg:hidden fixed bottom-24 right-4 z-30 btn-primary btn-sm shadow-xl rounded-full">
           <BookOpen className="w-4 h-4" /> Notes ({materials.length})
         </button>
 
@@ -215,7 +110,7 @@ const Learning = () => {
             <div className="absolute bottom-0 inset-x-0 bg-white dark:bg-surface-900 rounded-t-3xl p-6 max-h-[70vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
               <h3 className="font-semibold mb-3">Study Materials</h3>
               {materials.map((mat, i) => (
-                <button key={mat._id || i} onClick={() => { setCurrentMaterial(i); setSidebarOpen(false); }}
+                <button key={mat._id || i} type="button" onClick={() => { setCurrentMaterial(i); setSidebarOpen(false); }}
                   className={`w-full text-left px-3 py-2.5 rounded-lg text-sm ${i === currentMaterial ? 'bg-primary-500/10 text-primary-600 font-medium' : 'text-surface-600'}`}>
                   {mat.title}
                 </button>
@@ -268,19 +163,19 @@ const Learning = () => {
                   </div>
                 </div>
 
-                {/* Attached PDF / Word Document Box */}
+                {/* Attached Document or GeeksforGeeks External Reference */}
                 {material.fileUrl && (
                   <div className="p-4 rounded-2xl bg-gradient-to-r from-primary-50 to-indigo-50 dark:from-primary-950/30 dark:to-indigo-950/20 border border-primary-200 dark:border-primary-800/40 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-primary-600 text-white flex items-center justify-center flex-shrink-0 shadow-md">
-                        {material.fileType === 'pdf' ? '📄' : '📝'}
+                      <div className={`w-10 h-10 rounded-xl text-white flex items-center justify-center flex-shrink-0 shadow-md ${isGfgLink ? 'bg-emerald-600' : 'bg-primary-600'}`}>
+                        {isGfgLink ? '🔗' : material.fileType === 'pdf' ? '📄' : '📝'}
                       </div>
                       <div>
                         <h3 className="font-bold text-sm text-surface-900 dark:text-white">
-                          {material.fileName || `${material.title} (${material.fileType?.toUpperCase() || 'PDF'})`}
+                          {isGfgLink ? 'GeeksforGeeks Reference Tutorial' : (material.fileName || `${material.title} (${material.fileType?.toUpperCase() || 'PDF'})`)}
                         </h3>
                         <p className="text-xs text-surface-500">
-                          Official Course Handout · {material.fileSize || 'Available for Download'}
+                          {isGfgLink ? 'Official GeeksforGeeks GATE CSE Guide & Additional Examples' : `Official Course Handout · ${material.fileSize || 'Available for Download'}`}
                         </p>
                       </div>
                     </div>
@@ -292,7 +187,8 @@ const Learning = () => {
                         rel="noreferrer"
                         className="btn-primary btn-sm text-xs flex items-center gap-1.5"
                       >
-                        📥 Download / View Document
+                        <ExternalLink className="w-3.5 h-3.5" />
+                        {isGfgLink ? 'Open on GeeksforGeeks' : isExternalLink ? 'Open Reference Link' : 'Download / View Document'}
                       </a>
                     </div>
                   </div>
@@ -313,16 +209,18 @@ const Learning = () => {
           {/* Navigation */}
           <div className="flex items-center justify-between mt-4 gap-4">
             <button
+              type="button"
               onClick={() => setCurrentMaterial(Math.max(0, currentMaterial - 1))}
               disabled={currentMaterial === 0}
               className="btn-secondary btn-md disabled:opacity-30"
             >
               <ArrowLeft className="w-4 h-4" /> Previous
             </button>
-            <button onClick={handleMarkComplete} className="btn btn-md bg-emerald-600 hover:bg-emerald-700 text-white">
+            <button type="button" onClick={handleMarkComplete} className="btn btn-md bg-emerald-600 hover:bg-emerald-700 text-white">
               <CheckCircle className="w-4 h-4" /> Mark Complete
             </button>
             <button
+              type="button"
               onClick={() => setCurrentMaterial(Math.min(materials.length - 1, currentMaterial + 1))}
               disabled={currentMaterial >= materials.length - 1}
               className="btn-secondary btn-md disabled:opacity-30"

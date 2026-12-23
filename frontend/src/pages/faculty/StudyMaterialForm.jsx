@@ -245,6 +245,7 @@ const StudyMaterialForm = () => {
               >
                 <option value="notes">Concept Notes</option>
                 <option value="formula">Formula Sheet</option>
+                <option value="reference">Reference / GeeksforGeeks Link</option>
                 <option value="pdf">PDF Document</option>
                 <option value="document">Word Document (Docx)</option>
                 <option value="example">Solved Examples</option>
@@ -316,6 +317,25 @@ const StudyMaterialForm = () => {
                 <span className="text-surface-400">({formData.fileSize || 'Attached'})</span>
               </div>
             )}
+          </div>
+
+          {/* Optional External Reference URL (e.g. GeeksforGeeks) */}
+          <div>
+            <label className="block text-xs font-semibold text-surface-700 dark:text-surface-300 mb-1">
+              External Reference URL (Optional — e.g. GeeksforGeeks Article)
+            </label>
+            <input
+              type="url"
+              value={formData.fileUrl?.startsWith('data:') ? '' : formData.fileUrl}
+              onChange={e => setFormData({
+                ...formData,
+                fileUrl: e.target.value,
+                fileType: e.target.value ? 'reference' : formData.fileType,
+                fileName: e.target.value ? 'External Reference Link' : formData.fileName,
+              })}
+              className="input"
+              placeholder="https://www.geeksforgeeks.org/..."
+            />
           </div>
 
           {/* Markdown Content Notes */}
