@@ -6,9 +6,13 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "node src/server.js",
+    "build": "node -e \"console.log('Backend build complete')\"",
     "watch": "node --watch src/server.js",
     "server": "node src/server.js",
     "seed": "node seeds/seed.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
   },
   "keywords": ["gate", "cse", "exam", "preparation"],
   "license": "ISC",

@@ -8,6 +8,9 @@ const { port, corsOrigin } = require('./config/env');
 
 const app = express();
 
+// Trust reverse proxy (Render / Vercel / Nginx) for accurate rate-limiting & IP headers
+app.set('trust proxy', 1);
+
 // Connect to database
 connectDB();
 
@@ -25,8 +28,20 @@ require('./models/StudyPlan');
 require('./models/Notification');
 
 // Middleware
+const allowedOrigins = (corsOrigin || 'http://localhost:5173')
+  .split(',')
+  .map((o) => o.trim().replace(/\/$/, ''))
+  .filter(Boolean);
+
 app.use(cors({
-  origin: corsOrigin,
+  origin: (origin, callback) => {
+    if (!origin) return callback(null, true);
+    const normalized = origin.replace(/\/$/, '');
+    if (allowedOrigins.includes('*') || allowedOrigins.includes(normalized)) {
+      return callback(null, true);
+    }
+    return callback(new Error(`CORS blocked origin: ${origin}`));
+  },
   credentials: true,
 }));
 app.use(express.json({ limit: '10mb' }));
@@ -35,7 +50,11 @@ app.use(express.urlencoded({ extended: true }));
 // Rate limiting
 app.use('/api', apiLimiter);
 
-// Health check
+// Root & Health check (supports Render default '/' check as well as '/api/health')
+app.get('/', (req, res) => {
+  res.json({ success: true, message: 'GATEPrep API is live', health: '/api/health' });
+});
+
 app.get('/api/health', (req, res) => {
   res.json({ success: true, message: 'GATEPrep API is running', timestamp: new Date() });
 });
