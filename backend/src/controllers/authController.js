@@ -13,9 +13,11 @@ const generateToken = (id) => {
 exports.register = async (req, res, next) => {
   try {
     const { name, email, phone, password, college, department, year, role, specialization } = req.body;
+    const normalizedEmail = (email || '').trim().toLowerCase();
+    const cleanedPhone = typeof phone === 'string' && phone.trim() ? phone.trim() : undefined;
 
     // Check if user exists
-    const existingUser = await User.findOne({ email });
+    const existingUser = await User.findOne({ email: normalizedEmail });
     if (existingUser) {
       return res.status(400).json({
         success: false,
@@ -27,12 +29,12 @@ exports.register = async (req, res, next) => {
     const userRole = validRoles.includes(role) ? role : 'student';
 
     const user = await User.create({
-      name,
-      email,
-      phone,
+      name: name.trim(),
+      email: normalizedEmail,
+      ...(cleanedPhone ? { phone: cleanedPhone } : {}),
       password,
-      college,
-      department,
+      college: college?.trim() || undefined,
+      department: department?.trim() || undefined,
       year,
       role: userRole,
     });
@@ -58,6 +60,9 @@ exports.register = async (req, res, next) => {
         email: user.email,
         role: user.role,
         college: user.college,
+        department: user.department,
+        year: user.year,
+        phone: user.phone,
         avatar: user.avatar,
         xp: user.xp,
         streak: user.streak,
@@ -73,15 +78,16 @@ exports.register = async (req, res, next) => {
 exports.login = async (req, res, next) => {
   try {
     const { email, password } = req.body;
+    const normalizedEmail = (email || '').trim().toLowerCase();
 
-    if (!email || !password) {
+    if (!normalizedEmail || !password) {
       return res.status(400).json({
         success: false,
         message: 'Please provide email and password',
       });
     }
 
-    const user = await User.findOne({ email }).select('+password');
+    const user = await User.findOne({ email: normalizedEmail }).select('+password');
 
     if (!user) {
       return res.status(401).json({
@@ -149,6 +155,9 @@ exports.login = async (req, res, next) => {
 exports.getMe = async (req, res, next) => {
   try {
     const user = await User.findById(req.user.id).populate('badges.badge');
+    if (!user) {
+      return res.status(401).json({ success: false, message: 'User not found' });
+    }
 
     res.json({
       success: true,
@@ -239,12 +248,12 @@ exports.changePassword = async (req, res, next) => {
 // Validation rules
 exports.registerValidation = [
   body('name').trim().notEmpty().withMessage('Name is required'),
-  body('email').isEmail().withMessage('Please provide a valid email'),
+  body('email').trim().isEmail().withMessage('Please provide a valid email'),
   body('password').isLength({ min: 6 }).withMessage('Password must be at least 6 characters'),
-  body('phone').optional().matches(/^[0-9]{10}$/).withMessage('Please provide a valid 10-digit phone number'),
+  body('phone').optional({ values: 'falsy' }).trim().matches(/^[0-9]{10}$/).withMessage('Please provide a valid 10-digit phone number'),
 ];
 
 exports.loginValidation = [
-  body('email').isEmail().withMessage('Please provide a valid email'),
+  body('email').trim().isEmail().withMessage('Please provide a valid email'),
   body('password').notEmpty().withMessage('Password is required'),
 ];

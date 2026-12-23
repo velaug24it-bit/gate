@@ -22,8 +22,16 @@ const Register = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!form.name || !form.email || !form.password) {
+    const cleanedName = form.name.trim();
+    const cleanedEmail = form.email.trim().toLowerCase();
+    const cleanedPhone = form.phone.trim();
+
+    if (!cleanedName || !cleanedEmail || !form.password) {
       toast.error('Please fill in all required fields');
+      return;
+    }
+    if (cleanedPhone && !/^[0-9]{10}$/.test(cleanedPhone)) {
+      toast.error('Phone number must be a valid 10-digit number');
       return;
     }
     if (form.password !== form.confirmPassword) {
@@ -36,19 +44,20 @@ const Register = () => {
     }
     setLoading(true);
     try {
-      const user = await register({
-        name: form.name,
-        email: form.email,
-        phone: form.phone,
+      const userData = await register({
+        name: cleanedName,
+        email: cleanedEmail,
+        ...(cleanedPhone ? { phone: cleanedPhone } : {}),
         password: form.password,
-        college: form.college,
+        college: form.college.trim() || undefined,
         year: role === 'student' ? (form.year ? parseInt(form.year) : undefined) : undefined,
-        department: form.department,
+        department: form.department.trim() || undefined,
+        specialization: role === 'faculty' ? form.specialization : undefined,
         role: role,
       });
-      toast.success(`Welcome to GATEPrep, ${form.name}!`);
-      if (role === 'admin') navigate('/admin');
-      else if (role === 'faculty') navigate('/faculty');
+      toast.success(`Welcome to GATEPrep, ${userData.name}!`);
+      if (userData.role === 'admin') navigate('/admin');
+      else if (userData.role === 'faculty') navigate('/faculty');
       else navigate('/dashboard');
     } catch (err) {
       toast.error(err.response?.data?.message || 'Registration failed');
@@ -114,6 +123,7 @@ const Register = () => {
             <input
               name="name"
               type="text"
+              autoComplete="name"
               value={form.name}
               onChange={handleChange}
               className="input pl-11"
@@ -130,6 +140,7 @@ const Register = () => {
             <input
               name="email"
               type="email"
+              autoComplete="email"
               value={form.email}
               onChange={handleChange}
               className="input pl-11"
@@ -217,6 +228,7 @@ const Register = () => {
             <input
               name="password"
               type={showPassword ? 'text' : 'password'}
+              autoComplete="new-password"
               value={form.password}
               onChange={handleChange}
               className="input pl-11 pr-11"

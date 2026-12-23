@@ -20,6 +20,7 @@ const userSchema = new mongoose.Schema({
   phone: {
     type: String,
     trim: true,
+    set: (v) => (typeof v === 'string' && v.trim() === '' ? undefined : v),
     match: [/^[0-9]{10}$/, 'Please provide a valid 10-digit phone number'],
   },
   password: {

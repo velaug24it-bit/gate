@@ -22,9 +22,20 @@ const seed = async () => {
     await mongoose.connect(process.env.MONGODB_URI);
     console.log('Connected to MongoDB');
 
-    // Clear existing data
+    const seedEmails = [
+      'admin@gateprep.com',
+      'faculty@gateprep.com',
+      'ananya.verma@gateprep.com',
+      'rajesh.gupta@gateprep.com',
+      'meenakshi@gateprep.com',
+      'student@gateprep.com',
+      'priya@gateprep.com',
+      'amit@gateprep.com',
+    ];
+
+    // Clear existing curriculum & seed-only demo users (preserve real signed-up users)
     await Promise.all([
-      User.deleteMany({}),
+      User.deleteMany({ email: { $in: seedEmails } }),
       Subject.deleteMany({}),
       Topic.deleteMany({}),
       Question.deleteMany({}),
@@ -36,7 +47,7 @@ const seed = async () => {
       Result.deleteMany({}),
       StudyPlan.deleteMany({}),
     ]);
-    console.log('Cleared existing data');
+    console.log('Cleared existing curriculum & demo data (preserved registered users)');
 
     // ====== USERS ======
     const users = await User.create([
